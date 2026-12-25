@@ -41,7 +41,23 @@ def test_video_settings_avc_intel():
     target = VideoSettings(Codec("AVC"), 25, "slow", encoder="intel")
     assert (
         str(target)
-        == " -map 0:v -map 0:s? -c:s copy -vcodec h264_qsv -preset slow -global_quality 25 -look_ahead 1 -g:v 120"
+        == " -map 0:v -map 0:s? -c:s copy -vcodec h264_qsv -preset slow -global_quality 25 -look_ahead 1 -extbrc 1 -g:v 120"
+    )
+
+
+def test_video_settings_avc_intel_hq():
+    target = VideoSettings(Codec("AVC"), 17, "slow", encoder="intel-hq")
+    assert (
+        str(target)
+        == " -map 0:v -map 0:s? -c:s copy -vcodec h264_qsv -preset slow -global_quality 17 -look_ahead 1 -low_power 0 -extbrc 1 -mbbrc 1 -rdo 1 -look_ahead_depth 40 -adaptive_i 1 -adaptive_b 1 -b_strategy 1 -g:v 120"
+    )
+
+
+def test_video_settings_avc_intel_archive():
+    target = VideoSettings(Codec("AVC"), 17, "slow", encoder="intel-archive")
+    assert (
+        str(target)
+        == " -map 0:v -map 0:s? -c:s copy -vcodec h264_qsv -preset slow -global_quality 17 -look_ahead 1 -low_power 0 -extbrc 1 -mbbrc 1 -rdo 1 -look_ahead_depth 100 -adaptive_i 1 -adaptive_b 1 -b_strategy 1 -scenario archive -bf 7 -refs 4 -transform_skip 1 -g:v 120"
     )
 
 
@@ -73,7 +89,23 @@ def test_video_settings_hevc_intel():
     target = VideoSettings(Codec("HEVC"), 25, "slow", encoder="intel")
     assert (
         str(target)
-        == " -map 0:v -map 0:s? -c:s copy -vcodec hevc_qsv -preset slow -global_quality 25 -g:v 120 -strict -2"
+        == " -map 0:v -map 0:s? -c:s copy -vcodec hevc_qsv -preset slow -global_quality 25 -extbrc 1 -g:v 120 -strict -2"
+    )
+
+
+def test_video_settings_hevc_intel_hq():
+    target = VideoSettings(Codec("HEVC"), 17, "slow", encoder="intel-hq")
+    assert (
+        str(target)
+        == " -map 0:v -map 0:s? -c:s copy -vcodec hevc_qsv -preset slow -global_quality 17 -low_power 0 -extbrc 1 -mbbrc 1 -rdo 1 -look_ahead_depth 40 -adaptive_i 1 -adaptive_b 1 -b_strategy 1 -g:v 120 -strict -2"
+    )
+
+
+def test_video_settings_hevc_intel_archive():
+    target = VideoSettings(Codec("HEVC"), 17, "slow", encoder="intel-archive")
+    assert (
+        str(target)
+        == " -map 0:v -map 0:s? -c:s copy -vcodec hevc_qsv -preset slow -global_quality 17 -low_power 0 -extbrc 1 -mbbrc 1 -rdo 1 -look_ahead_depth 100 -adaptive_i 1 -adaptive_b 1 -b_strategy 1 -scenario archive -bf 7 -refs 4 -transform_skip 1 -g:v 120 -strict -2"
     )
 
 

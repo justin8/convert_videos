@@ -91,6 +91,18 @@ def test_generate_ffmpeg_input_settings_intel_hw(target):
     assert result == " -hwaccel qsv -hwaccel_output_format qsv"
 
 
+def test_generate_ffmpeg_input_settings_intel_hq_hw(target):
+    target.video_settings.encoder = "intel-hq"
+    result = target._generate_ffmpeg_settings("input")
+    assert result == " -hwaccel qsv -hwaccel_output_format qsv"
+
+
+def test_generate_ffmpeg_input_settings_intel_archive_hw(target):
+    target.video_settings.encoder = "intel-archive"
+    result = target._generate_ffmpeg_settings("input")
+    assert result == " -hwaccel qsv -hwaccel_output_format qsv"
+
+
 def test_generate_ffmpeg_input_settings_amd_hw(target):
     target.video_settings.encoder = "amd"
     result = target._generate_ffmpeg_settings("input")

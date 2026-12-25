@@ -5,7 +5,7 @@ from dataclasses import dataclass
 import ffmpy
 
 from .colour import colour
-from .settings import AudioSettings, VideoSettings
+from .settings import INTEL_ENCODERS, AudioSettings, VideoSettings
 
 log = logging.getLogger(__name__)
 
@@ -51,7 +51,7 @@ class FFmpegConverter:
             output = " " + self.extra_ffmpeg_input_args
             if self.video_settings.encoder == "nvidia":
                 output = " -hwaccel cuda"
-            if self.video_settings.encoder == "intel":
+            if self.video_settings.encoder in INTEL_ENCODERS:
                 output = " -hwaccel qsv -hwaccel_output_format qsv"
             if self.video_settings.encoder == "amd":
                 output = " -hwaccel vaapi -hwaccel_output_format vaapi"

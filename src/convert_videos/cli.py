@@ -57,12 +57,12 @@ def configure_logger(verbose):
     "--quality",
     "-q",
     type=int,
-    default=24,
+    default=17,
     show_default=True,
     help="The quantizer quality level to use.",
 )
 @click.option(
-    "--preset", "-p", default="medium", show_default=True, help="FFmpeg preset to use."
+    "--preset", "-p", default="slow", show_default=True, help="FFmpeg preset to use."
 )
 @click.option(
     "--width",
@@ -111,7 +111,17 @@ def configure_logger(verbose):
 @click.option("--dry-run", is_flag=True, help="Do not make actual changes")
 @click.option(
     "--encoder",
-    type=click.Choice(["auto-detect", "software", "nvidia", "intel", "amd"]),
+    type=click.Choice(
+        [
+            "auto-detect",
+            "software",
+            "nvidia",
+            "intel",
+            "intel-hq",
+            "intel-archive",
+            "amd",
+        ]
+    ),
     default="auto-detect",
     show_default=True,
     help="Optionally use a hardware encoder to speed things up.",

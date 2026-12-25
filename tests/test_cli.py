@@ -78,3 +78,61 @@ class TestCLI:
         result = runner.invoke(main, ["--encoder", "auto-detect", str(tmp_path)])
         assert result.exit_code == 0
         assert mock_processor.call_args[1]["video_settings"].encoder == "amd"
+
+    def test_cli_help_includes_intel_presets_and_defaults(self):
+        from click.testing import CliRunner
+        from convert_videos.cli import main
+
+        runner = CliRunner()
+        result = runner.invoke(main, ["--help"])
+        assert result.exit_code == 0
+        normalized = " ".join(result.output.split())
+        assert "intel-hq" in normalized
+        assert "intel-archive" in normalized
+        assert "[default: 17]" in normalized
+        assert "[default: slow]" in normalized
+        assert "[default: HEVC]" in normalized
+
+    @patch("convert_videos.cli.Processor")
+    @patch("convert_videos.cli.print_conversion_results")
+    def test_cli_defaults(self, mock_print_results, mock_processor, tmp_path):
+        from click.testing import CliRunner
+        from convert_videos.cli import main
+
+        mock_processor.return_value.start.return_value = []
+        runner = CliRunner()
+        result = runner.invoke(main, ["--encoder", "intel", str(tmp_path)])
+        assert result.exit_code == 0
+        vs = mock_processor.call_args[1]["video_settings"]
+        assert vs.codec.format_name == "HEVC"
+        assert vs.quality == 17
+        assert vs.preset == "slow"
+        assert vs.encoder == "intel"
+
+    @patch("convert_videos.cli.Processor")
+    @patch("convert_videos.cli.print_conversion_results")
+    def test_cli_explicit_intel_hq_encoder(
+        self, mock_print_results, mock_processor, tmp_path
+    ):
+        from click.testing import CliRunner
+        from convert_videos.cli import main
+
+        mock_processor.return_value.start.return_value = []
+        runner = CliRunner()
+        result = runner.invoke(main, ["--encoder", "intel-hq", str(tmp_path)])
+        assert result.exit_code == 0
+        assert mock_processor.call_args[1]["video_settings"].encoder == "intel-hq"
+
+    @patch("convert_videos.cli.Processor")
+    @patch("convert_videos.cli.print_conversion_results")
+    def test_cli_explicit_intel_archive_encoder(
+        self, mock_print_results, mock_processor, tmp_path
+    ):
+        from click.testing import CliRunner
+        from convert_videos.cli import main
+
+        mock_processor.return_value.start.return_value = []
+        runner = CliRunner()
+        result = runner.invoke(main, ["--encoder", "intel-archive", str(tmp_path)])
+        assert result.exit_code == 0
+        assert mock_processor.call_args[1]["video_settings"].encoder == "intel-archive"

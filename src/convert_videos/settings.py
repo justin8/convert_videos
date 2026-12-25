@@ -4,6 +4,9 @@ from dataclasses import dataclass
 from video_utils import Codec
 
 
+INTEL_ENCODERS = ("intel", "intel-hq", "intel-archive")
+
+
 @dataclass
 class AudioSettings:
     codec: Codec
@@ -83,7 +86,7 @@ class VideoSettings:
 
             # b-frames are disabled by default, and only supported on Turing+ architectures. Need to auto-detect this
             # output += f" -rc-lookahead -b_ref_mode middle"
-        elif self.encoder == "intel":
+        elif self.encoder in INTEL_ENCODERS:
             # qsv doesn't support CRF either; they have their own methods at the link below
             # ICQ and LA-ICQ are apparently the gold standard; but only supported on windows (weird)
             # https://www.intel.com/content/www/us/en/developer/articles/technical/common-bitrate-control-methods-in-intel-media-sdk.html
@@ -91,6 +94,16 @@ class VideoSettings:
             if self.codec.format_name == "AVC":
                 # Look-ahead is supported for x264 and is preferable for better quality
                 output += " -look_ahead 1"
+
+            if self.encoder == "intel-hq":
+                # Full QSV quality suite
+                output += " -low_power 0 -extbrc 1 -mbbrc 1 -rdo 1 -look_ahead_depth 40 -adaptive_i 1 -adaptive_b 1 -b_strategy 1"
+            elif self.encoder == "intel-archive":
+                # Full + archive QSV quality suite
+                output += " -low_power 0 -extbrc 1 -mbbrc 1 -rdo 1 -look_ahead_depth 100 -adaptive_i 1 -adaptive_b 1 -b_strategy 1 -scenario archive -bf 7 -refs 4 -transform_skip 1"
+            else:
+                # Enable extbrc by default on Intel QSV
+                output += " -extbrc 1"
 
             # Fix for a bug in Intel QSV driver that causes it to only create a single I-frame at the start of a
             # video. Forcing i-frame generation every 120 frames to counter this
@@ -122,7 +135,8 @@ class VideoSettings:
         if self.codec.format_name == "copy":
             ffmpeg_codec = "copy"
         else:
-            ffmpeg_codec = self.codec.get_ffmpeg_name(self.encoder)
+            encoder = "intel" if self.encoder in INTEL_ENCODERS else self.encoder
+            ffmpeg_codec = self.codec.get_ffmpeg_name(encoder)
         if not ffmpeg_codec:
             raise Exception("Failed to find the desired video codec!")
         return ffmpeg_codec

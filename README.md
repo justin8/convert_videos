@@ -52,8 +52,8 @@ Options:
   --video-codec TEXT              A target video codec. Supported codecs:
                                   HEVC, AVC  [default: HEVC]
   -q, --quality INTEGER           The quantizer quality level to use.
-                                  [default: 24]
-  -p, --preset TEXT               FFmpeg preset to use.  [default: medium]
+                                  [default: 17]
+  -p, --preset TEXT               FFmpeg preset to use.  [default: slow]
   -w, --width INTEGER             Specify a new width to enable resizing of
                                   the video
   --extra-input-args TEXT         Specify any extra arguments you would like
@@ -71,7 +71,7 @@ Options:
   --container TEXT                Specify a video container to convert the
                                   videos in to  [default: mkv]
   --dry-run                       Do not make actual changes
-  --encoder [auto-detect|software|nvidia|intel|amd]
+  --encoder [auto-detect|software|nvidia|intel|intel-hq|intel-archive|amd]
                                   Optionally use a hardware encoder to speed
                                   things up.  [default: auto-detect]
   --audio-language TEXT           Only include audio streams in this language
@@ -107,7 +107,7 @@ The default output container is `mkv` format. This can be changed with the `--co
 
 ## Video output
 
-Default settings is HEVC/x265 at quality of 23
+Default settings is HEVC/x265 at quality of 17 with the `slow` preset.
 
 ### Codecs
 
@@ -133,8 +133,10 @@ Caveats for nVidia:
 Caveats for Intel:
 
 - Conversions use global_quality mode as CRF isn't supported on Intel hardware. ICQ and LA-ICQ are apparently better, but only supported on Windows.
-- Look-ahead is only supported on x264 (not HEVC).
-- There is a bug (current as of 2023-05) where all videos converted with Intel's QSV with FFMPEG have a single I-frame at the start and no more; so currently this is being worked around by enforcing a maximum time between I-frames which creates usable videos.
+- By default, `intel` enables `-extbrc 1`.
+- Additional Intel presets are available via `--encoder intel-hq` (full QSV quality suite: `-low_power 0 -extbrc 1 -mbbrc 1 -rdo 1 -look_ahead_depth 40 -adaptive_i 1 -adaptive_b 1 -b_strategy 1`) and `--encoder intel-archive` (full + archive QSV quality suite: `-low_power 0 -extbrc 1 -mbbrc 1 -rdo 1 -look_ahead_depth 100 -adaptive_i 1 -adaptive_b 1 -b_strategy 1 -scenario archive -bf 7 -refs 4 -transform_skip 1`).
+- Look-ahead (`-look_ahead 1`) is only added for AVC/H.264.
+- There is a bug (current as of 2023-05) where all videos converted with Intel's QSV with FFMPEG have a single I-frame at the start and no more; all Intel encoders enforce `-g:v 120` to work around this.
 - 10-bit HEVC videos often cause issues with the Intel decoder.
 
 ## Audio output
