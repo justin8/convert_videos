@@ -1,3 +1,6 @@
+import os
+import stat
+
 import pytest
 from mock import Mock, patch
 from video_utils import Codec, Video
@@ -123,32 +126,78 @@ def test_in_place_file_path(target):
     assert result == "/asdf/foo/bar.asdf"
 
 
+@patch("os.chmod")
+@patch("os.geteuid", return_value=2000)
+@patch(
+    "os.stat",
+    return_value=os.stat_result(
+        (stat.S_IFREG | 0o755, 0, 0, 1, 2000, 2000, 0, 0, 0, 0)
+    ),
+)
 @patch("shutil.move")
 @patch("os.remove")
-def test_move_output_video(mock_remove, mock_move, target):
+def test_move_output_video(
+    mock_remove, mock_move, mock_stat, mock_geteuid, mock_chmod, target
+):
     target.temp_file = mock_temp_file("/foo/bar/baz")
     target._move_output_video()
+    mock_stat.assert_called_with("/asdf/foo/bar.mkv")
     mock_move.assert_called_with("/foo/bar/baz", "/asdf/foo/bar - HEVC.asdf")
+    mock_chmod.assert_called_with("/asdf/foo/bar - HEVC.asdf", 0o755)
     mock_remove.assert_not_called()
 
 
+@patch("os.chmod")
+@patch("os.geteuid", return_value=2000)
+@patch(
+    "os.stat",
+    return_value=os.stat_result(
+        (stat.S_IFREG | 0o755, 0, 0, 1, 1000, 1000, 0, 0, 0, 0)
+    ),
+)
 @patch("shutil.move")
 @patch("os.remove")
-def test_move_output_video_dry_run(mock_remove, mock_move, target):
+def test_move_output_video_not_owner(
+    mock_remove, mock_move, mock_stat, mock_geteuid, mock_chmod, target
+):
+    target.temp_file = mock_temp_file("/foo/bar/baz")
+    target._move_output_video()
+    mock_move.assert_called_with("/foo/bar/baz", "/asdf/foo/bar - HEVC.asdf")
+    mock_chmod.assert_not_called()
+    mock_remove.assert_not_called()
+
+
+@patch("os.chmod")
+@patch("shutil.move")
+@patch("os.remove")
+def test_move_output_video_dry_run(mock_remove, mock_move, mock_chmod, target):
     target.dry_run = True
     target.temp_file = mock_temp_file("/foo/bar/baz")
     target._move_output_video()
     mock_move.assert_not_called()
+    mock_chmod.assert_not_called()
     mock_remove.assert_not_called()
 
 
+@patch("os.chmod")
+@patch("os.geteuid", return_value=2000)
+@patch(
+    "os.stat",
+    return_value=os.stat_result(
+        (stat.S_IFREG | 0o755, 0, 0, 1, 2000, 2000, 0, 0, 0, 0)
+    ),
+)
 @patch("shutil.move")
 @patch("os.remove")
-def test_move_output_video_in_place(mock_remove, mock_move, target):
+def test_move_output_video_in_place(
+    mock_remove, mock_move, mock_stat, mock_geteuid, mock_chmod, target
+):
     target.temp_file = mock_temp_file("/foo/bar/baz")
     target.in_place = True
     target._move_output_video()
+    mock_stat.assert_called_with("/asdf/foo/bar.mkv")
     mock_move.assert_any_call("/foo/bar/baz", "/asdf/foo/bar - HEVC.asdf")
+    mock_chmod.assert_called_with("/asdf/foo/bar - HEVC.asdf", 0o755)
     mock_remove.assert_called_with("/asdf/foo/bar.mkv")
     mock_move.assert_any_call("/asdf/foo/bar - HEVC.asdf", "/asdf/foo/bar.asdf")
 

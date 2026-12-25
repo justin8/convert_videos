@@ -1,6 +1,7 @@
 import logging
 import os
 import shutil
+import stat
 import tempfile
 import traceback
 from dataclasses import dataclass
@@ -171,7 +172,10 @@ class VideoProcessor:
     def _move_output_video(self):
         log.debug("Moving file from temporary storage back to original folder")
         if not self.dry_run:
+            source_stat = os.stat(self.video.full_path)
             shutil.move(self.temp_file.name, self.renamed_path())
+            if hasattr(os, "geteuid") and source_stat.st_uid == os.geteuid():
+                os.chmod(self.renamed_path(), stat.S_IMODE(source_stat.st_mode))
         if self.in_place:
             if self.dry_run:
                 log.info(
